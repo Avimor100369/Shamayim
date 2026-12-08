@@ -95,6 +95,8 @@ button{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px}
 .mapbar{position:absolute;z-index:500;inset-inline:10px;bottom:10px;display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--bg) 90%,transparent);border:1px solid var(--line);border-radius:14px;padding:6px 10px}
 .mapbar button{background:var(--rain);color:#fff;border:0;width:44px;padding:0;font-size:18px}
 .mapbar input{flex:1;accent-color:var(--rain)}
+.mapbar .satb{width:auto;padding:0 12px;font-size:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.mapbar .satb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mapbar b{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:96px}
 .maptop{position:absolute;z-index:500;top:10px;inset-inline-end:10px;inset-inline-start:56px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
 .maptop>*{pointer-events:auto;background:color-mix(in srgb,var(--bg) 90%,transparent);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px}
@@ -208,8 +210,8 @@ footer a{color:inherit}
 <section class="in band desk tab" data-t="now">
   <div class="mapbox">
     <div id="map" dir="ltr"></div>
-    <div class="maptop"><span class="legend">חלש<i></i>חזק</span><span id="rstat">מכ"ם גשם חי</span><button id="satbtn" type="button" style="min-height:32px;cursor:pointer;color:inherit">☁️ הסתר עננים</button></div>
-    <div class="mapbar"><button id="play" aria-label="עצור / נגן">⏸</button><input type="range" id="fr" min="0" max="0" value="0" aria-label="זמן מכ&quot;ם"><b id="ft">--:--</b></div>
+    <div class="maptop"><span class="legend">חלש<i></i>חזק</span><span id="rstat">מכ"ם גשם חי</span></div>
+    <div class="mapbar"><button id="satbtn" type="button" class="satb" aria-pressed="false" title="עננים מהלוויין">☁️ לוויין</button><button id="play" aria-label="עצור / נגן">⏸</button><input type="range" id="fr" min="0" max="0" value="0" aria-label="זמן מכ&quot;ם"><b id="ft">--:--</b></div>
   </div>
   <div><h2>מה חשוב היום</h2><div class="cards" id="cards"></div><div id="alerts"></div></div>
 </section>
@@ -533,11 +535,16 @@ function initMap(){
   // ground: sharp satellite photo (Esri World Imagery); sky: live Meteosat GeoColour from EUMETSAT, every 10 min
   const ground=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:12,attribution:"Esri"}).addTo(map);
   let fails=0;ground.on("tileerror",()=>{if(++fails===4){map.removeLayer(ground);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap"}).addTo(map)}});
-  const satOpt={format:"image/png",transparent:false,version:"1.3.0",tileSize:512,zIndex:5,opacity:.88,attribution:'לווין: <a href="https://view.eumetsat.int">EUMETSAT</a> Meteosat'};
-  sat=L.tileLayer.wms("https://view.eumetsat.int/geoserver/wms",{...satOpt,layers:"mtg_fd:rgb_geocolour"}).addTo(map);
+  const satOpt={format:"image/png",transparent:false,version:"1.3.0",tileSize:512,zIndex:5,opacity:.92,attribution:'לווין: <a href="https://view.eumetsat.int">EUMETSAT</a> Meteosat'};
+  sat=L.tileLayer.wms("https://view.eumetsat.int/geoserver/wms",{...satOpt,layers:"mtg_fd:rgb_geocolour"});
   let sfails=0;sat.on("tileerror",()=>{if(++sfails===4)sat.setParams({layers:"msg_fes:rgb_natural"})});
   map.attributionControl.addAttribution("RainViewer");
-  $("satbtn").onclick=()=>{const on=map.hasLayer(sat);on?map.removeLayer(sat):sat.addTo(map);$("satbtn").textContent=on?"☁️ הצג עננים מהלווין":"☁️ הסתר עננים"};
+  // satellite clouds are ~1-2 km per pixel: shown on demand, zoomed out to the whole region where they look sharp
+  let prevView=null;
+  $("satbtn").onclick=()=>{const on=map.hasLayer(sat);
+    if(on){map.removeLayer(sat);if(prevView)map.flyTo(prevView[0],prevView[1],{duration:.7})}
+    else{prevView=[map.getCenter(),map.getZoom()];sat.setParams({_t:Date.now()});sat.addTo(map);map.flyTo([32.2,35.0],6,{duration:.7})}
+    $("satbtn").setAttribute("aria-pressed",String(!on));$("satbtn").textContent=on?"☁️ לוויין":"✕ סגור לוויין"};
   me=L.circleMarker([loc.lat,loc.lon],{radius:8,color:"#fff",weight:3,fillColor:"#1662d4",fillOpacity:1}).addTo(map);
   map.on("zoomend",markCities);map.on("moveend",markCities);
   loadRadar();
@@ -616,7 +623,7 @@ function tab(t){document.querySelectorAll("section.tab").forEach(x=>x.hidden=x.d
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
 try{const t=localStorage.getItem("wx-tab");if(t&&t!=="now")tab(t)}catch(e){}
 // self-update: when a newer index.html is published, reload once — no need to change the address
-const VER="2026-12-08d";
+const VER="2026-12-08e";
 async function checkVer(){try{const t=await (await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);
   if(m&&m[1]!==VER){const k="wx-reloaded-"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}}
 checkVer();setInterval(checkVer,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});
