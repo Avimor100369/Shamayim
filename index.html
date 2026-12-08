@@ -32,6 +32,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px}
 /* sky hero */
 .sky{position:relative;color:#fff;background:radial-gradient(130% 55% at 50% 108%,var(--sky3,#cfe6ff) 0,transparent 70%),linear-gradient(var(--sky1),var(--sky2));isolation:isolate;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);transition:background 1s}
 .sky>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky .in::before{content:"";position:absolute;z-index:-1;inset:-40% -20% 0;background:radial-gradient(70% 55% at 75% 55%,rgba(8,16,30,.22),transparent 70%);pointer-events:none}
 .clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 88%);mask-image:linear-gradient(#000 0,#000 45%,transparent 88%)}
 .cl{position:absolute;top:0;left:0;height:100%;width:calc(100% + 1400px);background-repeat:repeat-x;background-size:1400px 100%;will-change:transform;transition:opacity 1.2s}
 .sky::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -216,7 +217,7 @@ footer a{color:inherit}
   <div class="cwrap"><div class="imapbox"><svg id="imap" class="ch" aria-label="מפת טמפרטורות"></svg><div class="note" id="mapnote">מפה סכמטית · לחיצה על עיר עוברת אליה</div></div><div id="cities"><div class="note">טוען ערים…</div></div></div>
 </section>
 
-<footer class="in">נתונים: <a href="https://open-meteo.com">Open-Meteo</a> (תחזית, איכות אוויר וים) · מכ"ם: <a href="https://www.rainviewer.com">RainViewer</a> · לווין: <a href="https://view.eumetsat.int">EUMETSAT</a> (Meteosat, מתעדכן כל 10 דק׳) · מפה: © Esri · מתרענן לבד כל 10 דקות. ערכי האבק וה-UV הם הערכת מודל, לא מדידת תחנה.</footer>
+<footer class="in">נתונים: <a href="https://open-meteo.com">Open-Meteo</a> (תחזית, איכות אוויר וים) · מכ"ם: <a href="https://www.rainviewer.com">RainViewer</a> · שמש בזמן אמת: לוויין MTG (DWD/EUMETSAT דרך Open-Meteo) · לווין: <a href="https://view.eumetsat.int">EUMETSAT</a> (Meteosat, מתעדכן כל 10 דק׳) · מפה: © Esri · מתרענן לבד כל 10 דקות. ערכי האבק וה-UV הם הערכת מודל, לא מדידת תחנה.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -244,7 +245,7 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loc={name:"תל אביב-יפו",lat:32.085,lon:34.782};
 try{const s=JSON.parse(localStorage.getItem("wx-loc"));if(s&&s.lat)loc=s}catch(e){}
 const BEACH=[["תל אביב",32.08,34.76],["נתניה",32.33,34.84],["חיפה",32.82,34.95],["נהריה",33.0,35.07],["אשדוד",31.8,34.62],["אשקלון",31.67,34.54],["אילת",29.53,34.95]];
-let sat=null,M=null,W=null,A=null,CW=null,map=null,me=null,frames=[],layers=[],fi=0,timer=null,cityMarks=[],sortMode="region";
+let SUN=null,sat=null,M=null,W=null,A=null,CW=null,map=null,me=null,frames=[],layers=[],fi=0,timer=null,cityMarks=[],sortMode="region";
 
 $("cl").innerHTML=CITIES.map(c=>`<option value="${c[0]}">`).join("");
 function showErr(m){$("errbox").hidden=!m;$("err").textContent=m||""}
@@ -275,13 +276,33 @@ async function load(){
   const p=`latitude=${loc.lat}&longitude=${loc.lon}&timezone=auto`;
   try{
     const [w,a]=await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&wind_speed_unit=kmh&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,uv_index,is_day&minutely_15=precipitation&forecast_minutely_15=12&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset`).then(r=>{if(!r.ok)throw 0;return r.json()}),
+      fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&wind_speed_unit=kmh&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,uv_index,is_day&minutely_15=precipitation&forecast_minutely_15=12&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset`).then(r=>{if(!r.ok)throw 0;return r.json()}),
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${p}&forecast_days=2&current=pm10,pm2_5,dust&hourly=pm10`).then(r=>r.ok?r.json():null).catch(()=>null)
     ]);
     const bc=BEACH.reduce((b,c)=>{const d=(c[1]-loc.lat)**2+(c[2]-loc.lon)**2;return d<b[1]?[c,d]:b},[null,1e9])[0];
     M=await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${bc[1]}&longitude=${bc[2]}&timezone=auto&current=wave_height,sea_surface_temperature&daily=wave_height_max&forecast_days=2`).then(r=>r.ok?r.json():null).then(j=>j&&Object.assign(j,{beach:bc[0]})).catch(()=>null);
+    SUN=await fetch(`https://satellite-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&hourly=shortwave_radiation,direct_radiation,shortwave_radiation_clear_sky&models=satellite_radiation_seamless&temporal_resolution=native&timezone=GMT`).then(r=>r.ok?r.json():null).then(satSun).catch(()=>null);
     W=w;A=a;render();
   }catch(e){showErr("לא הצלחתי לטעון תחזית. בדוק חיבור לאינטרנט ונסה שוב.")}
+}
+// measured sunshine from Meteosat (DWD/EUMETSAT MTG via Open-Meteo): how much of a clear sky's sun really reaches the ground
+function satSun(j){
+  const h=j&&j.hourly;if(!h||!h.time)return null;const now=Date.now();
+  for(let k=h.time.length-1;k>=0;k--){const t=Date.parse(h.time[k]+"Z"),g=h.shortwave_radiation[k],dr=h.direct_radiation?.[k],cs=h.shortwave_radiation_clear_sky?.[k];
+    if(t>now||g==null)continue;if(now-t>3*3.6e6)return null;
+    if(cs!=null&&cs<60)return null; // sun too low for a fair reading
+    const ki=cs?Math.min(1.2,g/cs):null,ds=g>20&&dr!=null?dr/g:null;
+    let s=ds!=null?Math.min(1,Math.max(0,(ds-.08)/.62)):ki!=null?Math.min(1,Math.max(0,(ki-.35)/.5)):null;
+    if(s==null)return null;if(ki!=null)s=Math.min(s,Math.max(0,(ki-.25)/.55));
+    return {s,age:Math.round((now-t)/6e4)}}
+  return null;
+}
+// what the sky really looks like: blocking clouds (low+mid), corrected by the satellite's sunshine
+function skyNow(){
+  const c=W.current,base=Math.max(c.cloud_cover_low??c.cloud_cover,(c.cloud_cover_mid??0)*.8);
+  if(!SUN||!c.is_day)return {cc:c.cloud_cover_low!=null?base:c.cloud_cover,sun:null};
+  const cc=SUN.s>.7?Math.min(base,35):SUN.s>.35?Math.min(Math.max(base,30),60):Math.max(base,82);
+  return {cc,sun:SUN.s};
 }
 function nowIdx(){const k=W.current.time.slice(0,13);const i=W.hourly.time.findIndex(t=>t.slice(0,13)===k);return i<0?0:i}
 const locNow=()=>Date.now()+W.utc_offset_seconds*1000;
@@ -304,7 +325,7 @@ let lastClouds="";
 function scene(){
   const c=W.current,d=W.daily,n=locNow(),sr=asMs(d.sunrise[0]),ss=asMs(d.sunset[0]);
   const night=!c.is_day,twi=Math.min(Math.abs(n-sr),Math.abs(n-ss))<3.6e6,code=c.weather_code;
-  const wet=code>=51&&code!==77,storm=code>=95,fog=code===45||code===48,cc=c.cloud_cover;
+  const wet=code>=51&&code!==77,storm=code>=95,fog=code===45||code===48,SK=skyNow(),cc=SK.cc;
   // [top, bottom, horizon haze]
   const pal=storm?["#141b26","#3b4757","#56616f"]:wet?(night?["#0c131f","#283648","#34445a"]:["#2a3a4c","#5f7488","#8a9bab"]):night?["#03081a","#111d44","#2a3c78"]:twi?["#1f2d63","#c98a74","#ffb27a"]:fog?["#7a8792","#b9c3cb","#e3e8ec"]:cc>70?["#3f5874","#8da4b9","#c4d2de"]:["#0a4fb8","#4f9be6","#cfe8ff"];
   const root=document.documentElement.style;root.setProperty("--sky1",pal[0]);root.setProperty("--sky2",pal[1]);root.setProperty("--sky3",pal[2]);
@@ -319,7 +340,7 @@ function scene(){
   // the sky as a clock: a faint orbit, the sun/moon at its real position
   const wide=VW>900,x1=wide?VW*.56:VW*.94,x2=VW*.06,top=wide?Math.max(80,VH*.13):Math.max(96,VH*.15),base=wide?VH*.56:top+Math.min(110,VH*.18),SR=wide?1:.8,P=f=>[x1+(x2-x1)*f,base-(base-top)*Math.sin(Math.PI*f)];
   let arc="";for(let k=0;k<=60;k++){const [x,y]=P(k/60);arc+=(k?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)}
-  const sp=sunPos(),[bx,by]=P(Math.min(1,Math.max(0,sp.f))),hid=cc>=85||storm||wet;
+  const sp=sunPos(),[bx,by]=P(Math.min(1,Math.max(0,sp.f))),hid=storm||wet||(SK.sun!=null?SK.sun<.2:cc>=85);
   g+=`<path d="${arc}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round"/>`;
   if(sp.day){g+=`<circle class="bloom" cx="${bx}" cy="${by}" r="${(wide?260:190)}" fill="url(#bl)" opacity="${hid?.35:twi?.95:.9}"/>`;
     g+=`<circle cx="${bx}" cy="${by}" r="${17*SR}" fill="${twi?"#ffe2b0":"#fffdf4"}" opacity="${hid?.25:1}"/>`}
@@ -331,13 +352,13 @@ function scene(){
     g+=`<g stroke="#e6eef7" stroke-width="1" stroke-linecap="round"><g class="fall">${r}<g transform="translate(70 -420)">${r}</g><g transform="translate(-70 420)">${r}</g><g transform="translate(-140 840)">${r}</g></g></g>`}
   sv.setAttribute("viewBox",`0 0 ${VW} ${VH}`);sv.setAttribute("preserveAspectRatio","none");sv.innerHTML=g;
   // clouds: two drifting layers of real texture, density = actual cloud cover
-  const cov=Math.min(.84,cc/100*.9+(wet?.15:0)),dark=wet||storm;
-  const col=storm?"#5d6877":dark?"#a9b4c0":night?"#5a6788":twi?"#f6d2bd":"#ffffff",shade=storm?"#2c3440":dark?"#6f7d8c":night?"#2a3558":twi?"#8b6f8f":"#b8c7d8";
+  const cov=Math.min(.84,cc/100*.85+(wet?.15:0)),dark=wet||storm;
+  const grey=cc>70,col=storm?"#5d6877":dark?"#a9b4c0":night?"#5a6788":twi?"#f6d2bd":grey?"#d3dbe3":"#ffffff",shade=storm?"#2c3440":dark?"#6f7d8c":night?"#2a3558":twi?"#8b6f8f":grey?"#7d8b9b":"#b8c7d8";
   const key=[cov.toFixed(2),col,shade].join();
   if(key!==lastClouds){lastClouds=key;
     $("cl1").style.backgroundImage=cov>.03?cloudTex(7,.0016,.0042,cov*.85,col,shade,1.2):"none";
     $("cl2").style.backgroundImage=cov>.03?cloudTex(23,.0011,.0030,cov,col,shade,.6):"none";
-    $("cl1").style.opacity=night?.55:.75;$("cl2").style.opacity=night?.7:.95}
+    $("cl1").style.opacity=night?.55:grey?.6:.75;$("cl2").style.opacity=night?.7:grey?.8:.95}
 }
 // next 12 hours as a line along the horizon
 function drawHz(){
@@ -366,19 +387,20 @@ function render(){
   $("place").textContent=loc.name;
   $("t").innerHTML=Math.round(c.temperature_2m)+"<sup>°</sup>";
   $("warr").style.transform=`rotate(${c.wind_direction_10m+180}deg)`;$("warr").title="כיוון הרוח";
-  $("cond").textContent=cn;
+  const SK=skyNow(),wetNow=c.weather_code>=51&&c.weather_code!==77;
+  $("cond").textContent=(!wetNow&&c.weather_code<45&&SK.sun!=null)?(SK.sun>.75?"שמשי":SK.sun>.4?"שמש ועננים":SK.sun>.15?"מעונן חלקית":"מעונן"):cn;
   $("feel").textContent=`מרגיש כמו ${Math.round(c.apparent_temperature)}° · היום ${Math.round(d.temperature_2m_min[0])}°–${Math.round(d.temperature_2m_max[0])}°`;
   const dir=DIRS[Math.round(c.wind_direction_10m/45)%8];
   $("wind").textContent=`${Math.round(c.wind_speed_10m)} קמ"ש`;
   $("gust").textContent=`${Math.round(c.wind_gusts_10m)} קמ"ש`;
   $("hum").textContent=c.relative_humidity_2m+"%";
   $("uv").textContent=(c.uv_index??0).toFixed(1);
-  $("cloud").textContent=c.cloud_cover+"%";
+  $("cloud").textContent=Math.round(SK.cc)+"%";
   const n=locNow(),sr=asMs(d.sunrise[0]),ss=asMs(d.sunset[0]);
   if(n<sr){$("sunl").textContent="זריחה";$("sun").textContent=hh(d.sunrise[0])}
   else if(n<ss){$("sunl").textContent="שקיעה בעוד";$("sun").textContent=fmtDur(ss-n)}
   else{$("sunl").textContent="זריחה מחר";$("sun").textContent=hh(d.sunrise[1])}
-  $("updated").textContent=`עודכן ${hh(c.time)} · רוח ${dir}ית`;
+  $("updated").textContent=`עודכן ${hh(c.time)} · רוח ${dir}ית`+(SK.sun!=null?` · ${SK.sun>.4?"☀️":"☁️"} שמש לפי לוויין, לפני ${Math.max(10,SUN.age)} דק׳`:"");
   drawHz();
 
   const N=Math.min(24,h.time.length-i0),slice=a=>a.slice(i0,i0+N);
@@ -586,7 +608,7 @@ function tab(t){document.querySelectorAll("section.tab").forEach(x=>x.hidden=x.d
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
 try{const t=localStorage.getItem("wx-tab");if(t&&t!=="now")tab(t)}catch(e){}
 // self-update: when a newer index.html is published, reload once — no need to change the address
-const VER="2026-12-08b";
+const VER="2026-12-08c";
 async function checkVer(){try{const t=await (await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);
   if(m&&m[1]!==VER){const k="wx-reloaded-"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}}
 checkVer();setInterval(checkVer,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});
