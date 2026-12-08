@@ -38,7 +38,7 @@ input,button{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px}
 
 /* sky hero */
-.sky{position:relative;color:#fff;background:radial-gradient(130% 55% at 50% 108%,var(--sky3,#cfe6ff) 0,transparent 70%),linear-gradient(var(--sky1),var(--sky2));isolation:isolate;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);transition:background 1s}
+.sky{position:relative;color:#fff;background:radial-gradient(130% 55% at 50% 108%,var(--sky3,#cfe6ff) 0,transparent 70%),linear-gradient(var(--sky1),var(--sky2));isolation:isolate;overflow:hidden;padding-top:env(safe-area-inset-top,0px);transition:background 1s}
 .sky>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sky .in::before{content:"";position:absolute;z-index:-1;inset:-40% -20% 0;background:radial-gradient(70% 55% at 75% 55%,rgba(8,16,30,.22),transparent 70%);pointer-events:none}
 .clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0,#000 45%,transparent 88%);mask-image:linear-gradient(#000 0,#000 45%,transparent 88%)}
@@ -623,7 +623,7 @@ function tab(t){document.querySelectorAll("section.tab").forEach(x=>x.hidden=x.d
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
 try{const t=localStorage.getItem("wx-tab");if(t&&t!=="now")tab(t)}catch(e){}
 // self-update: when a newer index.html is published, reload once — no need to change the address
-const VER="2026-12-08e";
+const VER="2026-12-08f";
 async function checkVer(){try{const t=await (await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);
   if(m&&m[1]!==VER){const k="wx-reloaded-"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}}
 checkVer();setInterval(checkVer,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});
