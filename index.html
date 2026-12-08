@@ -18,6 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f15);--panel:light-dark(#f1f4f8,#151b24);--ink:light-dark(#0c1118,#eef2f7);--mute:light-dark(#5a6472,#97a3b2);--line:light-dark(#e0e5ec,#252e3a);--rain:light-dark(#1662d4,#62a8ff);--warm:light-dark(#c45a00,#ffb04d);--bad:light-dark(#c62828,#ff6d6d);--good:light-dark(#18804a,#5ed69b);--sky1:#1764d0;--sky2:#79bdf7}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
 .in{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin-inline:auto}
@@ -58,6 +59,12 @@ button{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px}
 @keyframes tw{to{opacity:.3}}
 
 /* radar + cards */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:1000;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabrow::-webkit-scrollbar{display:none}
+.tabrow button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 14px;font:500 16px Rubik,sans-serif;color:var(--mute);white-space:nowrap}
+.tabrow button.on{color:var(--ink);border-bottom-color:var(--rain);font-weight:700}
+.tabrow button:hover{color:var(--ink)}
 .desk{display:grid;gap:18px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:stretch}
 @media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);min-height:520px;background:var(--panel)}
@@ -176,7 +183,10 @@ footer a{color:inherit}
 <div class="toast" id="toast"></div>
 <div class="in" id="errbox" hidden><div class="err" id="err"></div></div>
 
-<section class="in band desk">
+<nav class="tabs" id="tabs"><div class="in tabrow">
+  <button data-t="now" class="on">☂️ עכשיו ומכ"ם</button><button data-t="hours">🕒 24 שעות</button><button data-t="days">📅 7 ימים</button><button data-t="cities">🗺️ ערים</button>
+</div></nav>
+<section class="in band desk tab" data-t="now">
   <div class="mapbox">
     <div id="map" dir="ltr"></div>
     <div class="maptop"><span class="legend">חלש<i></i>חזק</span><span id="rstat">מכ"ם גשם חי</span></div>
@@ -185,12 +195,12 @@ footer a{color:inherit}
   <div><h2>מה חשוב היום</h2><div class="cards" id="cards"></div><div id="alerts"></div></div>
 </section>
 
-<section class="in band"><h2>24 השעות הקרובות</h2><div class="fig" id="hf"></div>
+<section class="in band tab" data-t="hours" hidden><h2>24 השעות הקרובות</h2><div class="fig" id="hf"></div>
   <div class="note">קו כתום: טמפרטורה · עמודות כחולות: סיכוי לגשם · מספר כחול: כמות גשם צפויה במ"מ</div></section>
 
-<section class="in band"><h2>7 ימים קדימה</h2><div class="days" id="days"></div></section>
+<section class="in band tab" data-t="days" hidden><h2>7 ימים קדימה</h2><div class="days" id="days"></div></section>
 
-<section class="in band">
+<section class="in band tab" data-t="cities" hidden>
   <div class="chead"><h2>בכל הארץ עכשיו</h2>
     <div class="seg" id="seg"><button data-s="region" class="on">לפי אזור</button><button data-s="hot">הכי חם</button><button data-s="cold">הכי קר</button><button data-s="wet">הכי גשום</button><input class="cf" id="cf" placeholder="סינון עיר…"></div></div>
   <div class="cwrap"><div class="imapbox"><svg id="imap" class="ch" aria-label="מפת טמפרטורות"></svg><div class="note" id="mapnote">מפה סכמטית · לחיצה על עיר עוברת אליה</div></div><div id="cities"><div class="note">טוען ערים…</div></div></div>
@@ -367,6 +377,7 @@ function render(){
 const hf=$("hf");
 function drawHours(){
   if(!W)return;const h=W.hourly,i0=nowIdx(),N=Math.min(25,h.time.length-i0);
+  if(!hf.clientWidth)return;
   const Wd=hf.clientWidth,H=hf.clientHeight,m=22,mt=34,mb=58,pw=Wd-2*m,ph=H-mt-mb;
   const T=h.temperature_2m.slice(i0,i0+N),P=h.precipitation_probability.slice(i0,i0+N),Rr=h.precipitation.slice(i0,i0+N),C=h.weather_code.slice(i0,i0+N),D=h.is_day.slice(i0,i0+N);
   const t0=Math.floor(Math.min(...T))-1,t1=Math.ceil(Math.max(...T))+1;
@@ -500,6 +511,16 @@ function checkAlerts(){
   if(alertsOn)L.forEach(a=>{if(!seen(loc.name+a[0]))notify(a[1],a[2],a[3])});
 }
 bellUI();
+
+// ---------- tabs ----------
+function tab(t){document.querySelectorAll("section.tab").forEach(x=>x.hidden=x.dataset.t!==t);
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  try{localStorage.setItem("wx-tab",t)}catch(e){}
+  if(t==="now"&&map)setTimeout(()=>map.invalidateSize(),50);
+  if(t==="hours")requestAnimationFrame(drawHours);
+  const top=$("tabs").getBoundingClientRect().top;if(top<0||top>innerHeight*.6)$("tabs").scrollIntoView({behavior:RM?"auto":"smooth"})}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
+try{const t=localStorage.getItem("wx-tab");if(t&&t!=="now")tab(t)}catch(e){}
 load();initMap();loadCities();locate(true);
 setInterval(load,300000);
 setInterval(()=>{loadCities();if(map)loadRadar()},600000);
