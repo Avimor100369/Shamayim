@@ -1,0 +1,16 @@
+name: weather-alerts
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 alerts.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PLACES: "ראשון לציון:31.964:34.804;פתח תקווה:32.087:34.887"
+          MORNING_HOUR: "6"
+          TEST: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
