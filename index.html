@@ -6,6 +6,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1764d0">
 <title>שמיים — מזג אוויר ומכ"ם</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="שמיים">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -608,7 +616,7 @@ function tab(t){document.querySelectorAll("section.tab").forEach(x=>x.hidden=x.d
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
 try{const t=localStorage.getItem("wx-tab");if(t&&t!=="now")tab(t)}catch(e){}
 // self-update: when a newer index.html is published, reload once — no need to change the address
-const VER="2026-12-08c";
+const VER="2026-12-08d";
 async function checkVer(){try{const t=await (await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);
   if(m&&m[1]!==VER){const k="wx-reloaded-"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}}
 checkVer();setInterval(checkVer,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});

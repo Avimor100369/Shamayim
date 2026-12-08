@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#062a6e"/>
+      <stop offset=".45" stop-color="#1157c4"/>
+      <stop offset=".74" stop-color="#5aa6ee"/>
+      <stop offset=".74" stop-color="#0b2552"/>
+      <stop offset="1" stop-color="#06173a"/>
+    </linearGradient>
+    <radialGradient id="haze" cx=".72" cy=".74" r=".55">
+      <stop offset="0" stop-color="#ffe3b8" stop-opacity=".55"/>
+      <stop offset=".35" stop-color="#bfe0ff" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#bfe0ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bloom">
+      <stop offset="0" stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".14" stop-color="#fff7e2" stop-opacity=".6"/>
+      <stop offset=".42" stop-color="#ffefd0" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="disc" cx=".42" cy=".4">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ffe9b8"/>
+    </radialGradient>
+    <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe7bd" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffe7bd" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="up"><rect width="1024" height="758"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#haze)"/>
+  <!-- the day's orbit: sunrise on the right, sunset on the left -->
+  <g clip-path="url(#up)" fill="none" stroke-linecap="round">
+    <path d="M884 758 A372 470 0 0 0 140 758" stroke="#fff" stroke-opacity=".45" stroke-width="12" stroke-dasharray="2 30"/>
+    <path d="M884 758 A372 470 0 0 0 735 420" stroke="#fff" stroke-opacity=".9" stroke-width="14"/>
+  </g>
+  <circle cx="735" cy="420" r="300" fill="url(#bloom)"/>
+  <circle cx="735" cy="420" r="84" fill="url(#disc)"/>
+  <!-- horizon -->
+  <rect x="0" y="756" width="1024" height="5" fill="#ffe9c4" opacity=".9"/>
+    <rect x="690" y="782" width="90" height="7" rx="3.5" fill="#ffe9c4" opacity=".5"/>
+  <rect x="706" y="810" width="58" height="6" rx="3" fill="#ffe9c4" opacity=".32"/>
+  <rect x="720" y="838" width="30" height="5" rx="2.5" fill="#ffe9c4" opacity=".18"/>
+</svg>
