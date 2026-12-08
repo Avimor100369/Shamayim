@@ -69,6 +69,10 @@ button{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px}
 .side{display:flex;flex-direction:column;gap:6px;padding-top:6px}
 .cond{font:600 24px/1.15 Rubik,sans-serif}
 .feel{font-size:15px;opacity:.88}
+.vsy{font-size:14px;opacity:.9;margin-top:4px}
+.obs{display:inline-flex;width:fit-content;max-width:100%;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;margin-top:6px;padding:3px 10px;border-radius:999px;background:rgba(10,20,40,.22);border:1px solid rgba(255,255,255,.16)}
+.conf{font-size:12px;color:var(--mute);white-space:nowrap}
+.hsum{font-size:16px;margin:0 0 10px;line-height:1.5}
 .headline{font:600 clamp(20px,4.2vw,30px)/1.28 Rubik,sans-serif;letter-spacing:-.012em;max-width:660px;margin:14px 0 0;text-wrap:balance}
 .horizon{height:92px;margin-top:2px}
 .horizon svg{display:block;width:100%;height:100%;overflow:visible}
@@ -196,16 +200,14 @@ footer a{color:inherit}
     <div class="sres" id="sres" hidden></div>
     <div class="hero">
       <div class="kick"><b id="place">טוען…</b><span id="updated"></span></div>
-      <div class="tline"><div class="temp" id="t">--</div><div class="side"><div class="cond" id="cond">&nbsp;</div><div class="feel" id="feel"></div></div></div>
+      <div class="tline"><div class="temp" id="t">--</div><div class="side"><div class="cond" id="cond">&nbsp;</div><div class="feel" id="feel"></div><div class="vsy" id="vsy"></div></div></div>
+      <div class="obs" id="obs" hidden></div>
       <p class="headline" id="headline">מחשב תחזית…</p>
     </div>
     <div class="horizon" id="hz" aria-hidden="true"></div>
     <div class="stats">
-      <div><span>רוח</span><b><span class="warr" id="warr">↑</span> <span id="wind">–</span></b></div>
-      <div><span>משבים</span><b id="gust">–</b></div>
+      <div><span id="windl">רוח</span><b><span class="warr" id="warr">↑</span> <span id="wind">–</span></b></div>
       <div><span>לחות</span><b id="hum">–</b></div>
-      <div><span>UV</span><b id="uv">–</b></div>
-      <div><span>עננות</span><b id="cloud">–</b></div>
       <div><span id="sunl">שקיעה</span><b id="sun">–</b></div>
     </div>
   </div>
@@ -226,10 +228,10 @@ footer a{color:inherit}
   <div><h2>מה חשוב היום</h2><div class="cards" id="cards"></div><div id="alerts"></div></div>
 </section>
 
-<section class="in band tab" data-t="hours" hidden><h2>24 השעות הקרובות</h2><div class="fig" id="hf"></div>
+<section class="in band tab" data-t="hours" hidden><h2>24 השעות הקרובות</h2><p class="hsum" id="hsum"></p><div class="fig" id="hf"></div>
   <div class="note">קו כתום: טמפרטורה · עמודות כחולות: סיכוי לגשם · מספר כחול: כמות גשם צפויה במ"מ</div></section>
 
-<section class="in band tab" data-t="days" hidden><h2>7 ימים קדימה</h2><div class="days" id="days"></div></section>
+<section class="in band tab" data-t="days" hidden><h2>7 ימים קדימה</h2><div class="days" id="days"></div><div class="note" style="margin-top:10px">🎯 כמה מודלים (מתוך כל המודלים שבדקנו) צופים גשם באותו יום. כשכולם מסכימים – התחזית בטוחה. ± ליד הטמפרטורה = המודלים חלוקים במעלות.</div></section>
 
 <section class="in band tab" data-t="cities" hidden>
   <div class="chead"><h2>בארץ ובעולם עכשיו</h2>
@@ -239,7 +241,7 @@ footer a{color:inherit}
   <div class="cwrap"><div class="imapbox"><svg id="imap" class="ch" aria-label="מפת טמפרטורות"></svg><div class="note" id="mapnote">מפה סכמטית · לחיצה על עיר עוברת אליה</div></div><div id="cities"><div class="note">טוען ערים…</div></div></div>
 </section>
 
-<footer class="in">נתונים: <a href="https://open-meteo.com">Open-Meteo</a> (תחזית, איכות אוויר וים) · מכ"ם: <a href="https://www.rainviewer.com">RainViewer</a> · שמש בזמן אמת: לוויין MTG (DWD/EUMETSAT דרך Open-Meteo) · לווין: <a href="https://view.eumetsat.int">EUMETSAT</a> (Meteosat, מתעדכן כל 10 דק׳) · מפה: © Esri · מתרענן לבד כל 10 דקות. ערכי האבק וה-UV הם הערכת מודל, לא מדידת תחנה.</footer>
+<footer class="in">נתונים: <a href="https://open-meteo.com">Open-Meteo</a> (תחזית, השוואת מודלים: ECMWF, DWD, NOAA, UK Met Office, Météo-France; איכות אוויר וים) · מדידות: <a href="https://ims.gov.il">השירות המטאורולוגי</a> · מכ"ם: <a href="https://www.rainviewer.com">RainViewer</a> · שמש בזמן אמת: לוויין MTG (DWD/EUMETSAT דרך Open-Meteo) · לווין: <a href="https://view.eumetsat.int">EUMETSAT</a> (Meteosat, מתעדכן כל 10 דק׳) · מפה: © Esri · מתרענן לבד כל 10 דקות. ערכי האבק וה-UV הם הערכת מודל, לא מדידת תחנה.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -272,7 +274,7 @@ const WDEF=[["לונדון",51.507,-0.128,"GB"],["פריז",48.857,2.352,"FR"],[
 let WORLD=WDEF;try{const s=JSON.parse(localStorage.getItem("wx-world"));if(Array.isArray(s))WORLD=s}catch(e){}
 const saveWorld=()=>{try{localStorage.setItem("wx-world",JSON.stringify(WORLD))}catch(e){}};
 let WW=null,SR=[];
-let SUN=null,sat=null,M=null,W=null,A=null,CW=null,map=null,me=null,frames=[],layers=[],fi=0,timer=null,cityMarks=[],sortMode="region";
+let E=null,Y=null,OBS=null,SUN=null,sat=null,M=null,W=null,A=null,CW=null,map=null,me=null,frames=[],layers=[],fi=0,timer=null,cityMarks=[],sortMode="region";
 
 $("cl").innerHTML=CITIES.map(c=>`<option value="${c[0]}">`).join("");
 function showErr(m){$("errbox").hidden=!m;$("err").textContent=m||""}
@@ -309,16 +311,63 @@ async function load(){
   showErr("");$("place").textContent=loc.name;
   const p=`latitude=${loc.lat}&longitude=${loc.lon}&timezone=auto`;
   try{
-    const [w,a]=await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&wind_speed_unit=kmh&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,uv_index,is_day&minutely_15=precipitation&forecast_minutely_15=12&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset`).then(r=>{if(!r.ok)throw 0;return r.json()}),
-      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${p}&forecast_days=2&current=pm10,pm2_5,dust&hourly=pm10`).then(r=>r.ok?r.json():null).catch(()=>null)
-    ]);
+    const [w,a,w2,y,o]=await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&wind_speed_unit=kmh&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset`).then(r=>{if(!r.ok)throw 0;return r.json()}),
+      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${p}&forecast_days=2&current=pm10,pm2_5,dust&hourly=pm10`).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&hourly=temperature_2m,precipitation&models=${MODELS.map(m=>m[0]).join(",")}`).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch(`https://api.open-meteo.com/v1/forecast?${p}&past_days=1&forecast_days=1&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min`).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch(OBS_URL,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]);E=w2;Y=y;OBS=o;
     const [bc,bd]=BEACH.reduce((b,c)=>{const d=(c[1]-loc.lat)**2+(c[2]-loc.lon)**2;return d<b[1]?[c,d]:b},[null,1e9]);
     M=bd>1?null:await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${bc[1]}&longitude=${bc[2]}&timezone=auto&current=wave_height,sea_surface_temperature&daily=wave_height_max&forecast_days=2`).then(r=>r.ok?r.json():null).then(j=>j&&Object.assign(j,{beach:bc[0]})).catch(()=>null);
     SUN=await fetch(`https://satellite-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&hourly=shortwave_radiation,direct_radiation,shortwave_radiation_clear_sky&models=satellite_radiation_seamless&temporal_resolution=native&timezone=GMT`).then(r=>r.ok?r.json():null).then(satSun).catch(()=>null);
     W=w;A=a;render();
   }catch(e){showErr("לא הצלחתי לטעון תחזית. בדוק חיבור לאינטרנט ונסה שוב.")}
 }
+// ---------- accuracy helpers ----------
+const MODELS=[["ecmwf_ifs","האירופי"],["icon_seamless","הגרמני"],["gfs_seamless","האמריקאי"],["ukmo_seamless","הבריטי"],["meteofrance_seamless","הצרפתי"]];
+const OBS_URL="https://raw.githubusercontent.com/Avimor100369/shamayim/data/stations.json";
+// each model's own hourly rain and temperature, lined up with the main forecast's hours
+function modelRuns(){
+  if(!E||!E.hourly||!W)return [];const h=E.hourly,off=h.time.indexOf(W.hourly.time[0]);if(off<0)return [];
+  return MODELS.map(([id,he])=>{const P=h["precipitation_"+id],T=h["temperature_2m_"+id];if(!P||!T)return null;
+    const sl=a=>W.hourly.time.map((_,k)=>a[k+off]??null);return {id,he,P:sl(P),T:sl(T)}}).filter(Boolean);
+}
+// how many models agree on rain in hours [a,b)
+function agree(R,a,b,mm=0.5){const v=R.map(r=>{const x=r.P.slice(a,b);return x.some(z=>z!=null)?x.reduce((s,z)=>s+(z||0),0):null}).filter(x=>x!=null);
+  return {n:v.length,k:v.filter(x=>x>=mm).length}}
+const confWord=({n,k})=>n<2?null:(k===0||k===n)?"גבוהה":(k/n<=.25||k/n>=.75)?"טובה":"נמוכה";
+// per day: models seeing rain, and how far apart their highs are
+function dayModels(R){const h=W.hourly,o={};
+  W.daily.time.forEach(day=>{const ix=h.time.map((t,k)=>t.startsWith(day)?k:-1).filter(k=>k>=0);if(!ix.length)return;
+    const per=R.map(r=>{const P=ix.map(k=>r.P[k]),T=ix.map(k=>r.T[k]).filter(x=>x!=null);if(T.length<ix.length*.8)return null;return {rain:P.reduce((s,z)=>s+(z||0),0),max:Math.max(...T)}}).filter(Boolean);
+    if(per.length>=2)o[day]={n:per.length,k:per.filter(x=>x.rain>=0.5).length,spread:Math.max(...per.map(x=>x.max))-Math.min(...per.map(x=>x.max))}});
+  return o}
+// a "wet" hour: the main forecast and the models together say rain is likely
+function wetHours(i0,N,R){const h=W.hourly;return Array.from({length:N},(_,k)=>{const i=i0+k,pr=h.precipitation_probability[i]??0,mm=h.precipitation[i]??0;
+  const v=R.map(r=>r.P[i]).filter(x=>x!=null),pw=v.length?v.filter(x=>x>=0.1).length/v.length:null;
+  return (mm>=0.1&&pr>=30)||pr>=55||(pw!=null&&pw>=.6&&pr>=25)})}
+// turn wet hours into readable periods
+function rainSpans(wet,i0){const h=W.hourly,out=[];let a=-1;
+  wet.forEach((w,k)=>{if(w&&a<0)a=k;if(!w&&a>=0){out.push([a,k]);a=-1}});if(a>=0)out.push([a,wet.length]);
+  // merge gaps of one dry hour
+  for(let j=out.length-1;j>0;j--)if(out[j][0]-out[j-1][1]<=1){out[j-1][1]=out[j][1];out.splice(j,1)}
+  const today=W.current.time.slice(0,10);
+  return out.map(([x,y])=>({a:x,b:y,tmr:h.time[i0+x].slice(0,10)!==today,from:hh(h.time[i0+x]),to:y<wet.length?hh(h.time[i0+y]):null}))}
+function spanText(S,raining){if(!S.length)return "";
+  let lastT=false;
+  const f=s=>{const pre=s.tmr&&!lastT?"מחר ":"";lastT=s.tmr;return s.a===0&&raining?(s.to?`עד ${s.to} בערך`:"לאורך כל היממה"):pre+(s.to?`${s.from}–${s.to}`:`מ-${s.from}`)};
+  return S.slice(0,3).map(f).join(" · ")}
+// same hour yesterday, and yesterday's range
+function vsYesterday(){if(!Y||!Y.hourly||!Y.daily||!W)return null;const k=Y.hourly.time.indexOf(W.current.time.slice(0,13)+":00");if(k<24)return null;
+  return {dNow:W.current.temperature_2m-Y.hourly.temperature_2m[k-24],ymax:Y.daily.temperature_2m_max[0],ymin:Y.daily.temperature_2m_min[0]}}
+const diffTxt=(d,what)=>Math.abs(d)<1.5?`בערך כמו אתמול${what}`:d>0?`חם יותר מאתמול${what} ב-${Math.round(d)}°`:`קר יותר מאתמול${what} ב-${Math.round(-d)}°`;
+// nearest Israel Meteorological Service station with a fresh reading
+function station(){if(!OBS||!Array.isArray(OBS.stations))return null;let b=null,bd=1e9;
+  OBS.stations.forEach(s=>{if(s.t==null||s.lat==null)return;const d=Math.hypot(s.lat-loc.lat,(s.lon-loc.lon)*.85)*111;if(d<bd){bd=d;b=s}});
+  if(!b||bd>20)return null;const age=(Date.now()-Date.parse(b.time))/6e4;if(!(age<=70))return null;
+  const nm=String(b.name||"").toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());return {...b,km:bd,age:Math.round(age),nm}}
+
 // measured sunshine from Meteosat (DWD/EUMETSAT MTG via Open-Meteo): how much of a clear sky's sun really reaches the ground
 function satSun(j){
   const h=j&&j.hourly;if(!h||!h.time)return null;const now=Date.now();
@@ -419,67 +468,83 @@ function render(){
   const [cn,ci]=wc(c.weather_code,c.is_day);
   scene();
   $("place").textContent=loc.name;
-  $("t").innerHTML=Math.round(c.temperature_2m)+"<sup>°</sup>";
+  const st=station(),useSt=st&&st.km<=8&&st.age<=40;
+  const tNow=useSt?st.t:c.temperature_2m;
+  $("t").innerHTML=Math.round(tNow)+"<sup>°</sup>";
+  if(st){$("obs").hidden=false;$("obs").innerHTML=`📡 ${useSt?"נמדד עכשיו":"מדידה קרובה"}: <b>${st.t.toFixed(1)}°</b> בתחנת <bdi>${esc(st.nm)}</bdi>${st.rain>0?` · ${st.rain.toFixed(1)} מ"מ גשם`:""} · לפני ${Math.max(1,st.age)} דק׳`}else $("obs").hidden=true;
+  const vy=vsYesterday();$("vsy").textContent=vy?(vy.dNow<=-1.5?"⬇️ ":vy.dNow>=1.5?"⬆️ ":"")+diffTxt(useSt?vy.dNow+(st.t-c.temperature_2m):vy.dNow," בשעה הזו"):"";
   $("warr").style.transform=`rotate(${c.wind_direction_10m+180}deg)`;$("warr").title="כיוון הרוח";
   const SK=skyNow(),wetNow=c.weather_code>=51&&c.weather_code!==77;
   $("cond").textContent=(!wetNow&&c.weather_code<45&&SK.sun!=null)?(SK.sun>.75?"שמשי":SK.sun>.4?"שמש ועננים":SK.sun>.15?"מעונן חלקית":"מעונן"):cn;
   $("feel").textContent=`מרגיש כמו ${Math.round(c.apparent_temperature)}° · היום ${Math.round(d.temperature_2m_min[0])}°–${Math.round(d.temperature_2m_max[0])}°`;
   const dir=DIRS[Math.round(c.wind_direction_10m/45)%8];
-  $("wind").textContent=`${Math.round(c.wind_speed_10m)} קמ"ש`;
-  $("gust").textContent=`${Math.round(c.wind_gusts_10m)} קמ"ש`;
-  $("hum").textContent=c.relative_humidity_2m+"%";
-  $("uv").textContent=(c.uv_index??0).toFixed(1);
-  $("cloud").textContent=Math.round(SK.cc)+"%";
+  $("windl").textContent=`רוח ${dir}ית`;
+  $("wind").textContent=`${Math.round(c.wind_speed_10m)} קמ"ש`+(c.wind_gusts_10m>=c.wind_speed_10m+15?` · משבים ${Math.round(c.wind_gusts_10m)}`:"");
+  $("hum").textContent=(useSt&&st.rh!=null?Math.round(st.rh):c.relative_humidity_2m)+"%";
   const n=locNow(),sr=asMs(d.sunrise[0]),ss=asMs(d.sunset[0]);
   if(n<sr){$("sunl").textContent="זריחה";$("sun").textContent=hh(d.sunrise[0])}
   else if(n<ss){$("sunl").textContent="שקיעה בעוד";$("sun").textContent=fmtDur(ss-n)}
   else{$("sunl").textContent="זריחה מחר";$("sun").textContent=hh(d.sunrise[1])}
-  $("updated").textContent=`עודכן ${hh(c.time)} · רוח ${dir}ית`+(SK.sun!=null?` · ${SK.sun>.4?"☀️":"☁️"} שמש לפי לוויין, לפני ${Math.max(10,SUN.age)} דק׳`:"");
+  $("updated").textContent=`עודכן ${hh(c.time)}`;
   drawHz();
 
   const N=Math.min(24,h.time.length-i0),slice=a=>a.slice(i0,i0+N);
+  const RM_=modelRuns(),ag=agree(RM_,i0,i0+N),cw=confWord(ag);
   const tot=slice(h.precipitation).reduce((a,b)=>a+b,0);
-  const raining=c.precipitation>=0.1||(c.weather_code>=51&&c.weather_code!==77);
+  const raining=c.precipitation>=0.1||(c.weather_code>=51&&c.weather_code!==77)||(useSt&&st.rain>=0.2);
+  const wet=wetHours(i0,N,RM_);if(raining)wet[0]=true;
+  const S=rainSpans(wet,i0),stxt=spanText(S,raining);
+  const agTxt=ag.n>=2?(ag.k===0?`כל ${ag.n} המודלים צופים יבש`:ag.k===ag.n?`כל ${ag.n} המודלים צופים גשם`:`${ag.k} מתוך ${ag.n} מודלים צופים גשם`):"";
+  const sure=cw==="גבוהה"?"":cw==="נמוכה"?" (לא בטוח – המודלים חלוקים)":"";
   let headline,rain;
-  if(raining){
-    let j=-1;for(let k=1;k<N;k++)if(h.precipitation[i0+k]<0.1&&h.precipitation_probability[i0+k]<40){j=k;break}
-    headline=j<0?`יורד גשם וצפוי להימשך. עד מחר בבוקר בערך ${tot.toFixed(1)} מ"מ.`:`יורד גשם עכשיו, צפוי להיחלש בסביבות ${hh(h.time[i0+j])}.`;
-    rain=["rain","☔","גשם","קח מטרייה",j<0?`גשם ממושך · ${tot.toFixed(1)} מ"מ ב-24 שע׳`:`עד ${hh(h.time[i0+j])} בערך · ${tot.toFixed(1)} מ"מ ב-24 שע׳`];
-  }else{
-    let j=-1;for(let k=1;k<N;k++)if(h.precipitation[i0+k]>=0.2||h.precipitation_probability[i0+k]>=50){j=k;break}
-    if(j<0){const nd=d.precipitation_probability_max.findIndex((x,k)=>k>0&&x>=50);
-      headline=nd>0?`יבש ב-24 השעות הקרובות. הגשם הבא: יום ${DAYS[new Date(d.time[nd]+"T12:00Z").getUTCDay()]} (${d.precipitation_probability_max[nd]}%).`:"יבש ב-24 השעות הקרובות, ואין גשם משמעותי בתחזית השבוע.";
-      rain=["ok","🌂","גשם","לא צריך מטרייה",`סיכוי מקסימלי ${Math.max(...slice(h.precipitation_probability))}% ב-24 שע׳`]}
-    else{headline=`גשם צפוי להתחיל בסביבות ${hh(h.time[i0+j])} (בעוד ${j===1?"שעה":j+" שעות"}), סיכוי ${h.precipitation_probability[i0+j]}%.`;
-      rain=["rain","☔","גשם","קח מטרייה",`מתחיל בערך ב-${hh(h.time[i0+j])} · ${tot.toFixed(1)} מ"מ ב-24 שע׳`]}
-  }
+  if(raining){const end=S[0]&&S[0].to;
+    headline=end?`יורד גשם עכשיו, צפוי להיפסק בערך ב-${end}${S[1]?` ולחזור ב-${S[1].from}`:""}.`:`יורד גשם וצפוי להימשך. עד מחר בבוקר בערך ${tot.toFixed(1)} מ"מ.`;
+    rain=["rain","☔","גשם","קח מטרייה",`${stxt}${tot>=0.5?` · ${tot.toFixed(1)} מ"מ ב-24 שע׳`:""}`];
+  }else if(S.length){const f=S[0],inH=f.a;
+    const when=inH<=1?`בשעה הקרובה${f.to?`, עד ${f.to} בערך`:""}`:`${f.tmr?"מחר ":"היום "}${f.to?`בין ${f.from} ל-${f.to}`:`החל מ-${f.from}`}`;
+    headline=`גשם צפוי ${when}${S[1]?`, ושוב ${S[1].tmr&&!f.tmr?"מחר ":""}מ-${S[1].from}`:""}.${sure}`;
+    rain=[cw==="נמוכה"?"warn":"rain","☔","גשם",cw==="נמוכה"?"כדאי מטרייה ליתר ביטחון":"קח מטרייה",`${stxt}${tot>=0.5?` · ${tot.toFixed(1)} מ"מ`:""}`];
+  }else{const nd=d.precipitation_probability_max.findIndex((x,k)=>k>0&&x>=50);
+    headline=nd>0?`יבש ב-24 השעות הקרובות. הגשם הבא: יום ${DAYS[new Date(d.time[nd]+"T12:00Z").getUTCDay()]}.`:"יבש ב-24 השעות הקרובות, ואין גשם משמעותי בתחזית השבוע.";
+    if(ag.k>0&&ag.n>=2)headline+=` (${ag.k} מתוך ${ag.n} מודלים רואים קצת גשם – לא סביר)`;
+    rain=["ok","🌂","גשם","לא צריך מטרייה",agTxt||`סיכוי מקסימלי ${Math.max(...slice(h.precipitation_probability))}%`]}
   if(c.weather_code>=95)headline="⚡ סופת רעמים באזור. "+headline;
   $("headline").textContent=headline;
+  $("hsum").textContent=(raining||S.length?`☔ גשם: ${stxt}. `:"🌂 לא צפוי גשם ביממה הקרובה. ")+(agTxt?`${agTxt}.`:"");
 
   const cards=[rain];
+  // confidence
+  const DM=dayModels(RM_),tm=DM[d.time[1]];
+  if(cw){const tt=tm&&tm.spread>=3?` · מחר: המודלים חלוקים ב-${Math.round(tm.spread)}° על החום`:tm?" · מחר: הסכמה טובה על החום":"";
+    cards.push([cw==="נמוכה"?"warn":"ok","🎯","אמינות התחזית",cw,`${agTxt} ב-24 שע׳${tt}`])}
+  // vs yesterday (+ heat / frost)
+  const tmax=d.temperature_2m_max[0],tn=d.temperature_2m_min[1];
+  const hot=tmax>=35?"עומס חום – לשתות הרבה":tmax>=31?"חם":"",cold=tn<=2?"חשש לקרה בלילה":tn<=6?"לילה קר":"";
+  if(vy){const dm=tmax-vy.ymax;
+    cards.push([tmax>=35||tn<=2?"bad":tmax>=31||tn<=6||Math.abs(dm)>=5?"warn":"ok",dm<=-1.5?"🧥":dm>=1.5?"😎":"👌","לעומת אתמול",Math.abs(dm)<1.5?"דומה לאתמול":dm>0?`חם יותר ב-${Math.round(dm)}°`:`קר יותר ב-${Math.round(-dm)}°`,
+      `היום ${Math.round(d.temperature_2m_min[0])}°–${Math.round(tmax)}° · אתמול ${Math.round(vy.ymin)}°–${Math.round(vy.ymax)}°${hot||cold?" · "+(hot||cold):""}`])}
+  else if(hot||cold)cards.push([tmax>=35||tn<=2?"bad":"warn",hot?"🥵":"🧥","חום וקור",hot||cold,`עד ${Math.round(tmax)}° היום, ${Math.round(tn)}° בלילה`]);
   const G=slice(h.wind_gusts_10m),gMax=Math.max(...G),gAt=h.time[i0+G.indexOf(gMax)];
-  cards.push([gMax>=70?"bad":gMax>=45?"warn":"ok","💨","משבי רוח ב-24 שע׳",`עד ${Math.round(gMax)} קמ"ש`,gMax>=70?`סוער, שיא סביב ${hh(gAt)}. זהירות בעבודה בגובה`:gMax>=45?`רוח חזקה סביב ${hh(gAt)}`:"רוח נוחה"]);
-  if(A&&A.current&&A.current.pm10!=null){const pm=A.current.pm10,hi=Math.max(pm,...(A.hourly?.pm10||[]).slice(i0,i0+24).filter(x=>x!=null));
-    const lv=pm>=300?["bad","גבוה מאוד"]:pm>=130?["warn","גבוה"]:pm>=50?["warn","בינוני"]:["ok","אוויר נקי"];
-    cards.push([lv[0],"🌫️","אבק ואובך (PM10)",`${lv[1]} · ${Math.round(pm)}`,`אבק מדברי ${Math.round(A.current.dust??0)} µg/m³ · שיא צפוי ${Math.round(hi)}${hi>=130?" · רגישים: להפחית מאמץ בחוץ":""}`])}
+  if(gMax>=45)cards.push([gMax>=70?"bad":gMax>=55?"warn":"ok","💨","רוח ב-24 שע׳",`משבים עד ${Math.round(gMax)} קמ"ש`,gMax>=70?`סוער, שיא סביב ${hh(gAt)}. זהירות בעבודה בגובה`:`רוח חזקה סביב ${hh(gAt)}`]);
+  if(A&&A.current&&A.current.pm10!=null&&A.current.pm10>=50){const pm=A.current.pm10,hi=Math.max(pm,...(A.hourly?.pm10||[]).slice(i0,i0+24).filter(x=>x!=null));
+    const lv=pm>=300?["bad","גבוה מאוד"]:pm>=130?["warn","גבוה"]:["warn","בינוני"];
+    cards.push([lv[0],"🌫️","אבק ואובך",`${lv[1]} · PM10 ${Math.round(pm)}`,`שיא צפוי ${Math.round(hi)}${hi>=130?" · רגישים: להפחית מאמץ בחוץ":""}`])}
   const uvm=d.uv_index_max[0];let a1=-1,a2=-1;
   for(let k=0;k<N&&h.time[i0+k].slice(0,10)===d.time[0];k++)if(h.uv_index[i0+k]>=3){if(a1<0)a1=k;a2=k}
-  cards.push([uvm>=8?"bad":uvm>=6?"warn":"ok","🕶️","קרינת UV",`שיא ${uvm.toFixed(1)} · ${uvm>=11?"קיצוני":uvm>=8?"גבוה מאוד":uvm>=6?"גבוה":uvm>=3?"בינוני":"נמוך"}`,a1>=0?`כובע וקרם בערך ${hh(h.time[i0+a1])}–${hh(h.time[i0+a2]).replace(/:00/,":59")}`:"לא נדרשת הגנה מעכשיו"]);
-  const tmax=d.temperature_2m_max[0],tn=d.temperature_2m_min[1];
-  cards.push([tmax>=35||tn<=2?"bad":tmax>=31||tn<=6?"warn":"ok",tmax>=31?"🥵":tn<=6?"🧥":"👌","חום וקור",tmax>=35?"עומס חום":tn<=2?"חשש לקרה":tn<=6?"לילה קר":tmax>=31?"חם":"נוח",`עד ${Math.round(tmax)}° היום, ${Math.round(tn)}° בלילה${tmax>=31?" · לשתות הרבה":""}`]);
-  const dt=Math.round(d.temperature_2m_max[1]-d.temperature_2m_max[0]),tw=wc(d.weather_code[1]);
-  cards.push([Math.abs(dt)>=4?"warn":"ok",tw[1],"מחר",`${Math.abs(dt)<2?"דומה להיום":dt>0?`חם יותר ב-${dt}°`:`קר יותר ב-${-dt}°`}`,`${tw[0]} · ${Math.round(d.temperature_2m_min[1])}°–${Math.round(d.temperature_2m_max[1])}° · גשם ${d.precipitation_probability_max[1]??0}%`]);
-  if(M&&M.current&&M.current.wave_height!=null){const wv=M.current.wave_height,st=M.current.sea_surface_temperature,mx=M.daily?.wave_height_max?.[0];
+  if(a1>=0)cards.push([uvm>=8?"bad":uvm>=6?"warn":"ok","🕶️","קרינת UV",`שיא ${uvm.toFixed(0)} · ${uvm>=11?"קיצוני":uvm>=8?"גבוה מאוד":uvm>=6?"גבוה":"בינוני"}`,`כובע וקרם בערך ${hh(h.time[i0+a1])}–${hh(h.time[i0+a2]).replace(/:00/,":59")}`]);
+  const dt=Math.round(d.temperature_2m_max[1]-d.temperature_2m_max[0]),tw=wc(d.weather_code[1]),dm1=DM[d.time[1]];
+  cards.push([Math.abs(dt)>=4?"warn":"ok",tw[1],"מחר",`${Math.abs(dt)<2?"דומה להיום":dt>0?`חם יותר ב-${dt}°`:`קר יותר ב-${-dt}°`}`,`${tw[0]} · ${Math.round(d.temperature_2m_min[1])}°–${Math.round(d.temperature_2m_max[1])}° · ${dm1&&dm1.n>=2?(dm1.k?`גשם לפי ${dm1.k}/${dm1.n} מודלים`:"יבש לפי כל המודלים"):`גשם ${d.precipitation_probability_max[1]??0}%`}`]);
+  if(M&&M.current&&M.current.wave_height!=null){const wv=M.current.wave_height,st2=M.current.sea_surface_temperature,mx=M.daily?.wave_height_max?.[0];
     const lv=wv>=2?["bad","ים סוער"]:wv>=1?["warn","ים גבוה"]:wv>=0.5?["ok","ים גלי"]:["ok","ים שקט"];
-    cards.push([lv[0],"🌊",`ים · חוף ${M.beach}`,`${lv[1]} · גלים ${wv.toFixed(1)} מ׳`,`${st!=null?`מים ${Math.round(st)}° · `:""}שיא היום ${mx!=null?mx.toFixed(1):"–"} מ׳`])}
+    cards.push([lv[0],"🌊",`ים · חוף ${M.beach}`,`${lv[1]} · גלים ${wv.toFixed(1)} מ׳`,`${st2!=null?`מים ${Math.round(st2)}° · `:""}שיא היום ${mx!=null?mx.toFixed(1):"–"} מ׳`])}
   $("cards").innerHTML=cards.map(([k,ic,t,v,dd])=>`<div class="card ${k}"><div class="ic">${ic}</div><div class="t">${esc(t)}</div><div class="v">${esc(v)}</div><div class="d">${esc(dd)}</div></div>`).join("");
 
   const lo=Math.min(...d.temperature_2m_min),hi=Math.max(...d.temperature_2m_max),sp=Math.max(1,hi-lo);
   $("days").innerHTML=d.time.map((t,k)=>{const [n2,i2]=wc(d.weather_code[k]);const a=(d.temperature_2m_min[k]-lo)/sp*100,b=(d.temperature_2m_max[k]-lo)/sp*100;
-    const pr=d.precipitation_probability_max[k]??0,gu=d.wind_gusts_10m_max[k];
+    const pr=d.precipitation_probability_max[k]??0,gu=d.wind_gusts_10m_max[k],dm=DM[t];
     return `<div class="day"><div class="nm">${k===0?"היום":k===1?"מחר":DAYS[new Date(t+"T12:00Z").getUTCDay()]}</div><div class="ico" title="${esc(n2)}">${i2}</div>
-    <div class="rng"><span class="lo">${Math.round(d.temperature_2m_min[k])}°</span><div class="track"><i style="right:${a.toFixed(1)}%;width:${Math.max(4,b-a).toFixed(1)}%"></i></div><span class="hi">${Math.round(d.temperature_2m_max[k])}°</span></div>
-    <div class="dr">${pr>=20?`💧 ${pr}%${d.precipitation_sum[k]>=0.5?` · ${d.precipitation_sum[k].toFixed(1)} מ"מ`:""}`:""}${gu>=50?` 💨 ${Math.round(gu)}`:""}</div></div>`}).join("");
+    <div class="rng"><span class="lo">${Math.round(d.temperature_2m_min[k])}°</span><div class="track"><i style="right:${a.toFixed(1)}%;width:${Math.max(4,b-a).toFixed(1)}%"></i></div><span class="hi">${Math.round(d.temperature_2m_max[k])}°${dm&&dm.spread>=3?`<span class="conf" title="המודלים חלוקים על הטמפרטורה"> <bdi dir="ltr">±${Math.round(dm.spread/2)}</bdi></span>`:""}</span></div>
+    <div class="dr">${pr>=20||(dm&&dm.k)?`💧 ${pr}%${d.precipitation_sum[k]>=0.5?` · ${d.precipitation_sum[k].toFixed(1)} מ"מ`:""}${dm?` <span class="conf" title="כמה מודלים צופים גשם">🎯 <bdi dir="ltr">${dm.k}/${dm.n}</bdi></span>`:""}`:""}${gu>=50?` 💨 ${Math.round(gu)}`:""}</div></div>`}).join("");
   drawHours();
   checkAlerts();
 }
@@ -641,20 +706,19 @@ function toast(ic,t,b){const el=document.createElement("div");el.innerHTML=`<spa
 async function notify(ic,t,b){toast(ic,t,b);if(!("Notification" in window)||Notification.permission!=="granted")return;
   const o={body:b,tag:t,lang:"he",dir:"rtl"};try{if(reg){await reg.showNotification(ic+" "+t,o);return}new Notification(ic+" "+t,o)}catch(e){}}
 function checkAlerts(){
-  if(!W)return;const c=W.current,h=W.hourly,d=W.daily,i0=nowIdx(),m=W.minutely_15,L=[],place=loc.name;
+  if(!W)return;const c=W.current,h=W.hourly,d=W.daily,i0=nowIdx(),L=[],place=loc.name;
   const wet=c.precipitation>=0.1||(c.weather_code>=51&&c.weather_code!==77);
-  if(m&&m.precipitation){const n=Date.now()+W.utc_offset_seconds*1000;
-    const q=m.time.map((t,k)=>[asMs(t),m.precipitation[k]]).filter(([t])=>t>n-15*6e4&&t<n+120*6e4);
-    const first=q.find(([,p])=>p>=0.1);
-    if(!wet&&first){const mins=Math.max(5,Math.round((first[0]-n)/6e4/5)*5);L.push(["rain:"+d.time[0]+":"+hh(new Date(first[0]).toISOString().slice(0,16)),"☔","גשם בדרך",`גשם צפוי ב${place} בעוד כ-${mins} דקות`])}
-    if(wet){const dry=q.find(([t,p])=>t>n&&p<0.05);if(dry){const mins=Math.max(5,Math.round((dry[0]-n)/6e4/5)*5);L.push(["stop:"+d.time[0]+":"+c.time.slice(11,13),"🌤️","הגשם נחלש",`צפויה הפסקה בגשם בעוד כ-${mins} דקות`])}}}
+  {const R_=modelRuns(),wt=wetHours(i0,4,R_);
+    if(!wet&&!wt[0]&&(wt[1]||wt[2])){const k=wt[1]?1:2;L.push(["rain:"+h.time[i0+k],"☔","גשם בדרך",`גשם צפוי ב${place} בסביבות ${hh(h.time[i0+k])}`])}
+    if(wet&&!wt[1]&&!wt[2])L.push(["stop:"+h.time[i0+1],"🌤️","הגשם נחלש",`צפויה הפסקה בגשם בסביבות ${hh(h.time[i0+1])}`])}
   const H3=h.weather_code.slice(i0,i0+3);if(c.weather_code>=95||H3.some(x=>x>=95))L.push(["storm:"+d.time[0],"⚡","סופת רעמים",`סופת רעמים באזור ${place} בשעות הקרובות. זהירות מברקים`]);
   const g3=Math.max(...h.wind_gusts_10m.slice(i0,i0+3));if(g3>=60)L.push(["gust:"+d.time[0],"💨","רוח חזקה",`משבים עד ${Math.round(g3)} קמ"ש בשעות הקרובות`]);
   if(A&&A.current&&A.current.pm10>=130)L.push(["dust:"+d.time[0],"🌫️","אבק באוויר",`ריכוז PM10 ${Math.round(A.current.pm10)}: רגישים ואסתמטיים יפחיתו פעילות בחוץ`]);
   if(d.temperature_2m_max[0]>=35)L.push(["heat:"+d.time[0],"🥵","עומס חום",`עד ${Math.round(d.temperature_2m_max[0])}° היום. לשתות הרבה ולהימנע ממאמץ בצהריים`]);
   if(d.temperature_2m_min[1]<=2)L.push(["frost:"+d.time[0],"🥶","חשש לקרה",`עד ${Math.round(d.temperature_2m_min[1])}° בלילה`]);
   if(h.precipitation.slice(i0,i0+6).reduce((a,b)=>a+b,0)>=15)L.push(["flood:"+d.time[0],"🌊","גשם עז",`מעל 15 מ"מ ב-6 השעות הקרובות. חשש להצפות בכבישים`]);
-  $("alerts").innerHTML=L.length?`<h2 style="margin-top:18px">התראות פעילות</h2><div class="alist">${L.map(a=>`<div class="card warn" style="display:block"><b>${a[1]} ${esc(a[2])}</b> · ${esc(a[3])}</div>`).join("")}</div>`:"";
+  const LP=L.filter(a=>/^(storm|flood|gust)/.test(a[0]));
+  $("alerts").innerHTML=LP.length?`<h2 style="margin-top:18px">התראות פעילות</h2><div class="alist">${LP.map(a=>`<div class="card warn" style="display:block"><b>${a[1]} ${esc(a[2])}</b> · ${esc(a[3])}</div>`).join("")}</div>`:"";
   if(alertsOn)L.forEach(a=>{if(!seen(loc.name+a[0]))notify(a[1],a[2],a[3])});
 }
 bellUI();

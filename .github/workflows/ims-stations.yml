@@ -1,0 +1,24 @@
+name: ims-stations
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: ims-stations
+jobs:
+  stations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ims_stations.py
+        env:
+          IMS_TOKEN: ${{ secrets.IMS_TOKEN }}
+      - name: publish to data branch
+        if: hashFiles('out/stations.json') != ''
+        run: |
+          cd out
+          git init -q -b data
+          git add stations.json
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "stations $(date -u +%H:%M)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data

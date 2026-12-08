@@ -31,8 +31,7 @@ def check(name, lat, lon):
     q = f"latitude={lat}&longitude={lon}&timezone=Asia%2FJerusalem"
     w = get(f"https://api.open-meteo.com/v1/forecast?{q}&forecast_days=2&wind_speed_unit=kmh"
             "&current=temperature_2m,precipitation,weather_code"
-            "&minutely_15=precipitation&forecast_minutely_15=12"
-            "&hourly=weather_code,wind_gusts_10m,precipitation"
+            "&hourly=weather_code,wind_gusts_10m,precipitation,precipitation_probability"
             "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,wind_gusts_10m_max")
     try:
         aq = get(f"https://air-quality-api.open-meteo.com/v1/air-quality?{q}&current=pm10")["current"]["pm10"]
@@ -40,18 +39,20 @@ def check(name, lat, lon):
         aq = None
     P = lambda s: dt.datetime.fromisoformat(s)
     now = dt.datetime.now(dt.timezone(dt.timedelta(seconds=w["utc_offset_seconds"]))).replace(tzinfo=None, second=0, microsecond=0)
-    m = w["minutely_15"]; mt = [P(t) for t in m["time"]]
     h = w["hourly"]; ht = [P(t) for t in h["time"]]
     d = w["daily"]
     c = w["current"]
     sent = 0
 
-    # גשם מתקרב: מתריע פעם אחת, כשהגשם צפוי בעוד 10-25 דקות
+    # גשם מתקרב: התחזית לישראל היא ברמת שעה (לא דקות), אז מתריע פעם אחת, כשעה לפני השעה הגשומה
     wet_now = (c["precipitation"] or 0) >= 0.1
     if not wet_now:
-        t = first(mt, m["precipitation"], now, lambda v: v >= 0.1)
-        if t and (10 <= mins(t, now) < 25 or TEST):
-            send(f"☔ גשם בדרך · {name}", f"גשם צפוי בעוד כ-{round(mins(t, now)/5)*5} דקות", ["umbrella"], 4); sent += 1
+        for i, t in enumerate(ht):
+            if t > now:
+                pr, mm = h["precipitation_probability"][i] or 0, h["precipitation"][i] or 0
+                if ((mm >= 0.1 and pr >= 30) or pr >= 55) and (45 <= mins(t, now) < 60 or TEST):
+                    send(f"☔ גשם בדרך · {name}", f"גשם צפוי בסביבות {t:%H:%M} (סיכוי {pr}%)", ["umbrella"], 4); sent += 1
+                break
     # סופת רעמים / רוח חזקה / גשם עז: שעה לפני
     for test, title, msg, tag in [
         (lambda i: h["weather_code"][i] >= 95, "⚡ סופת רעמים מתקרבת", "סופת רעמים צפויה בעוד כשעה. זהירות מברקים", "zap"),
