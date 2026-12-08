@@ -217,7 +217,7 @@ footer a{color:inherit}
   <div class="cwrap"><div class="imapbox"><svg id="imap" class="ch" aria-label="מפת טמפרטורות"></svg><div class="note" id="mapnote">מפה סכמטית · לחיצה על עיר עוברת אליה</div></div><div id="cities"><div class="note">טוען ערים…</div></div></div>
 </section>
 
-<footer class="in">נתונים: <a href="https://open-meteo.com">Open-Meteo</a> (תחזית, איכות אוויר וים) · מכ"ם: <a href="https://www.rainviewer.com">RainViewer</a> · מפה: © OpenStreetMap, © CARTO · מתרענן לבד כל 10 דקות. ערכי האבק וה-UV הם הערכת מודל, לא מדידת תחנה.</footer>
+<footer class="in">נתונים: <a href="https://open-meteo.com">Open-Meteo</a> (תחזית, איכות אוויר וים) · מכ"ם: <a href="https://www.rainviewer.com">RainViewer</a> · מפה: © Esri · מתרענן לבד כל 10 דקות. ערכי האבק וה-UV הם הערכת מודל, לא מדידת תחנה.</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -500,15 +500,19 @@ function initMap(){
   if(typeof L==="undefined"){$("rstat").textContent="המפה לא נטענה";return}
   const dark=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
   map=L.map("map",{zoomControl:true}).setView([loc.lat,loc.lon],8);
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark?"dark_all":"light_all"}/{z}/{x}/{y}{r}.png`,{maxZoom:12,subdomains:"abcd",attribution:"© OpenStreetMap © CARTO · RainViewer"}).addTo(map);
+  const esri=L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark?"Dark":"Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`,{maxZoom:12,maxNativeZoom:16,attribution:"© Esri · RainViewer"}).addTo(map);
+  let fails=0;esri.on("tileerror",()=>{if(++fails===4){map.removeLayer(esri);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap · RainViewer"}).addTo(map)}});
   me=L.circleMarker([loc.lat,loc.lon],{radius:8,color:"#fff",weight:3,fillColor:"#1662d4",fillOpacity:1}).addTo(map);
-  map.on("zoomend",markCities);
+  map.on("zoomend",markCities);map.on("moveend",markCities);
   loadRadar();
 }
 function markCities(){
   if(!map||!CW)return;cityMarks.forEach(m=>map.removeLayer(m));cityMarks=[];
   const z=map.getZoom();
-  CW.forEach(o=>{if(!(o.c[4]||z>=10))return;const cu=o.w.current;
+  const mine=o=>Math.abs(o.c[1]-loc.lat)<.002&&Math.abs(o.c[2]-loc.lon)<.002,placed=[];
+  [...CW].sort((a,b)=>(mine(b)-mine(a))||((b.c[4]?1:0)-(a.c[4]?1:0))).forEach(o=>{if(!(o.c[4]||z>=10||mine(o)))return;const cu=o.w.current;
+    const p=map.latLngToContainerPoint([o.c[1],o.c[2]]),w=22+o.c[0].split(/[-(]/)[0].trim().length*8;
+    if(placed.some(q=>Math.abs(q.x-p.x)<(q.w+w)/2+4&&Math.abs(q.y-p.y)<26))return;placed.push({x:p.x,y:p.y,w});
     const m=L.marker([o.c[1],o.c[2]],{icon:L.divIcon({className:"",iconSize:[0,0],html:`<span class="ml">${Math.round(cu.temperature_2m)}°<small>${esc(o.c[0].split(/[-(]/)[0].trim())}</small></span>`}),keyboard:false,zIndexOffset:500}).addTo(map);
     m.on("click",()=>setLoc({name:o.c[0],lat:o.c[1],lon:o.c[2]}));cityMarks.push(m)});
 }
