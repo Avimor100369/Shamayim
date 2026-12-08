@@ -53,6 +53,10 @@ button{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px}
 .tools{display:flex;gap:6px}
 .ib{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1}
 .srow{display:flex;gap:6px}
+.sres{display:flex;flex-direction:column;gap:4px;margin-top:-6px}
+.sres .sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.sres button{border-radius:12px;padding:8px 12px;font-size:15px;text-align:start;min-height:42px}
+.sres small{opacity:.75;margin-inline-start:6px}
 #q{flex:1;max-width:380px;border-radius:12px;padding:9px 14px}
 #q::placeholder{color:rgba(255,255,255,.78)}
 .hero{margin-top:auto;display:flex;flex-direction:column;gap:4px}
@@ -150,6 +154,11 @@ svg.ch text{font:13px Heebo,sans-serif;fill:var(--mute);paint-order:stroke;strok
 #imap .dot:hover circle{stroke:var(--ink);stroke-width:2.5}
 @media(max-width:760px){.cwrap{grid-template-columns:minmax(0,1fr)}.imapbox{position:static;max-width:340px;margin-inline:auto;width:100%}#imap{max-height:none}}
 .region{font:700 15px Rubik,sans-serif;color:var(--mute);margin:16px 0 8px}
+.wrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wadd{background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px;min-height:36px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.city .x{position:absolute;top:2px;inset-inline-end:6px;font-size:13px;color:var(--mute);padding:2px 4px;opacity:.7}
+.city .x:hover{opacity:1;color:var(--ink)}
+.city.w{position:relative;padding-top:20px}
 .grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}
 .city{all:unset;cursor:pointer;border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;background:var(--panel);border:1px solid transparent;transition:transform .15s}
 .city:hover{transform:translateY(-2px);border-color:var(--line)}
@@ -184,6 +193,7 @@ footer a{color:inherit}
       </div>
     </div>
     <form id="sf" class="srow" hidden><input id="q" class="glass" placeholder="חיפוש יישוב…" autocomplete="off" list="cl"><datalist id="cl"></datalist><button class="glass">חפש</button></form>
+    <div class="sres" id="sres" hidden></div>
     <div class="hero">
       <div class="kick"><b id="place">טוען…</b><span id="updated"></span></div>
       <div class="tline"><div class="temp" id="t">--</div><div class="side"><div class="cond" id="cond">&nbsp;</div><div class="feel" id="feel"></div></div></div>
@@ -222,8 +232,10 @@ footer a{color:inherit}
 <section class="in band tab" data-t="days" hidden><h2>7 ימים קדימה</h2><div class="days" id="days"></div></section>
 
 <section class="in band tab" data-t="cities" hidden>
-  <div class="chead"><h2>בכל הארץ עכשיו</h2>
+  <div class="chead"><h2>בארץ ובעולם עכשיו</h2>
     <div class="seg" id="seg"><button data-s="region" class="on">לפי אזור</button><button data-s="hot">הכי חם</button><button data-s="cold">הכי קר</button><button data-s="wet">הכי גשום</button><input class="cf" id="cf" placeholder="סינון עיר…"></div></div>
+  <div id="world" style="margin-bottom:18px"></div>
+  <div class="region">🇮🇱 בארץ</div>
   <div class="cwrap"><div class="imapbox"><svg id="imap" class="ch" aria-label="מפת טמפרטורות"></svg><div class="note" id="mapnote">מפה סכמטית · לחיצה על עיר עוברת אליה</div></div><div id="cities"><div class="note">טוען ערים…</div></div></div>
 </section>
 
@@ -255,13 +267,18 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let loc={name:"תל אביב-יפו",lat:32.085,lon:34.782};
 try{const s=JSON.parse(localStorage.getItem("wx-loc"));if(s&&s.lat)loc=s}catch(e){}
 const BEACH=[["תל אביב",32.08,34.76],["נתניה",32.33,34.84],["חיפה",32.82,34.95],["נהריה",33.0,35.07],["אשדוד",31.8,34.62],["אשקלון",31.67,34.54],["אילת",29.53,34.95]];
+const flag=cc=>cc&&cc.length===2?String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0))):"🌍";
+const WDEF=[["לונדון",51.507,-0.128,"GB"],["פריז",48.857,2.352,"FR"],["רומא",41.893,12.483,"IT"],["אתונה",37.984,23.728,"GR"],["ניו יורק",40.713,-74.006,"US"],["טוקיו",35.690,139.692,"JP"]];
+let WORLD=WDEF;try{const s=JSON.parse(localStorage.getItem("wx-world"));if(Array.isArray(s))WORLD=s}catch(e){}
+const saveWorld=()=>{try{localStorage.setItem("wx-world",JSON.stringify(WORLD))}catch(e){}};
+let WW=null,SR=[];
 let SUN=null,sat=null,M=null,W=null,A=null,CW=null,map=null,me=null,frames=[],layers=[],fi=0,timer=null,cityMarks=[],sortMode="region";
 
 $("cl").innerHTML=CITIES.map(c=>`<option value="${c[0]}">`).join("");
 function showErr(m){$("errbox").hidden=!m;$("err").textContent=m||""}
 const nearest=(la,lo)=>CITIES.reduce((b,c)=>{const d=(c[1]-la)**2+((c[2]-lo)*0.85)**2;return d<b[1]?[c,d]:b},[null,1e9]);
 
-function setLoc(l){loc=l;$("sf").hidden=true;try{localStorage.setItem("wx-loc",JSON.stringify(l))}catch(e){}load();
+function setLoc(l){loc=l;$("sf").hidden=true;$("sres").hidden=true;try{localStorage.setItem("wx-loc",JSON.stringify(l))}catch(e){}load();
   if(map){map.flyTo([l.lat,l.lon],Math.max(map.getZoom(),8),{duration:.8});me.setLatLng([l.lat,l.lon])}
   if(CW)renderCities()}
 function locate(silent){
@@ -273,13 +290,20 @@ function locate(silent){
   ()=>{$("gps").textContent="📍";if(!silent)showErr("לא התקבלה הרשאת מיקום. אפשר לבחור עיר מהרשימה למטה או לחפש.")},{timeout:12000,maximumAge:600000});
 }
 $("gps").onclick=()=>locate(false);
-$("sbtn").onclick=()=>{const f=$("sf");f.hidden=!f.hidden;if(!f.hidden)$("q").focus()};
+$("sbtn").onclick=()=>{const f=$("sf");f.hidden=!f.hidden;$("sres").hidden=true;if(!f.hidden)$("q").focus()};
 $("sf").onsubmit=async e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;
   const local=CITIES.find(c=>c[0]===q||c[0].startsWith(q));
   if(local){$("q").value="";return setLoc({name:local[0],lat:local[1],lon:local[2]})}
-  try{const r=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=he&format=json`)).json();
-    if(!r.results?.length)return showErr("לא נמצא יישוב בשם הזה");const g=r.results[0];$("q").value="";setLoc({name:g.name,lat:g.latitude,lon:g.longitude})}
+  try{const r=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=he&format=json`)).json();
+    if(!r.results?.length)return showErr("לא נמצא יישוב בשם הזה");showErr("");
+    SR=r.results;const box=$("sres");box.hidden=false;
+    box.innerHTML=SR.map((g,i)=>`<div class="sr"><button type="button" class="glass" data-go="${i}">${flag(g.country_code)} ${esc(g.name)}<small>${esc([g.admin1,g.country].filter(Boolean).join(", "))}</small></button><button type="button" class="glass" data-add="${i}" title="הוספה ל״ערים בעולם״">⭐</button></div>`).join("")}
   catch(err){showErr("החיפוש נכשל, בדוק חיבור לאינטרנט")}};
+$("sres").onclick=e=>{const b=e.target.closest("button");if(!b)return;const g=SR[b.dataset.go??b.dataset.add];if(!g)return;
+  const il=g.country_code==="IL",nm=il?g.name:`${g.name}, ${g.country||""}`.replace(/, $/,"");
+  if(b.dataset.add!=null){if(!WORLD.some(w=>Math.abs(w[1]-g.latitude)<.01&&Math.abs(w[2]-g.longitude)<.01)){WORLD=[...WORLD,[g.name,+g.latitude.toFixed(3),+g.longitude.toFixed(3),g.country_code||""]];saveWorld();loadWorld()}
+    toast("⭐",g.name,"נוספה ל״ערים בעולם״ בלשונית ערים");}
+  $("q").value="";$("sres").hidden=true;setLoc({name:nm,lat:g.latitude,lon:g.longitude})};
 
 async function load(){
   showErr("");$("place").textContent=loc.name;
@@ -289,8 +313,8 @@ async function load(){
       fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&wind_speed_unit=kmh&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,uv_index,is_day&minutely_15=precipitation&forecast_minutely_15=12&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset`).then(r=>{if(!r.ok)throw 0;return r.json()}),
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${p}&forecast_days=2&current=pm10,pm2_5,dust&hourly=pm10`).then(r=>r.ok?r.json():null).catch(()=>null)
     ]);
-    const bc=BEACH.reduce((b,c)=>{const d=(c[1]-loc.lat)**2+(c[2]-loc.lon)**2;return d<b[1]?[c,d]:b},[null,1e9])[0];
-    M=await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${bc[1]}&longitude=${bc[2]}&timezone=auto&current=wave_height,sea_surface_temperature&daily=wave_height_max&forecast_days=2`).then(r=>r.ok?r.json():null).then(j=>j&&Object.assign(j,{beach:bc[0]})).catch(()=>null);
+    const [bc,bd]=BEACH.reduce((b,c)=>{const d=(c[1]-loc.lat)**2+(c[2]-loc.lon)**2;return d<b[1]?[c,d]:b},[null,1e9]);
+    M=bd>1?null:await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${bc[1]}&longitude=${bc[2]}&timezone=auto&current=wave_height,sea_surface_temperature&daily=wave_height_max&forecast_days=2`).then(r=>r.ok?r.json():null).then(j=>j&&Object.assign(j,{beach:bc[0]})).catch(()=>null);
     SUN=await fetch(`https://satellite-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&hourly=shortwave_radiation,direct_radiation,shortwave_radiation_clear_sky&models=satellite_radiation_seamless&temporal_resolution=native&timezone=GMT`).then(r=>r.ok?r.json():null).then(satSun).catch(()=>null);
     W=w;A=a;render();
   }catch(e){showErr("לא הצלחתי לטעון תחזית. בדוק חיבור לאינטרנט ונסה שוב.")}
@@ -492,6 +516,27 @@ async function loadCities(){
   }catch(e){$("cities").innerHTML=`<div class="note">לא הצלחתי לטעון את הערים כרגע.</div>`}
 }
 
+async function loadWorld(){
+  if(!WORLD.length){WW=[];return renderWorld()}
+  try{const la=WORLD.map(c=>c[1]).join(","),lo=WORLD.map(c=>c[2]).join(",");
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timezone=auto&forecast_days=1&wind_speed_unit=kmh&current=temperature_2m,weather_code,is_day,precipitation&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min`);
+    if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];WW=WORLD.map((c,i)=>({c,w:j[i]}));renderWorld()}
+  catch(e){WW=null;$("world").innerHTML=`<div class="note">לא הצלחתי לטעון את ערי העולם כרגע.</div>`}
+}
+function wtile(o,i){const cu=o.w.current,[n,ic]=wc(cu.weather_code,cu.is_day),pr=o.w.daily.precipitation_probability_max[0]??0;
+  const on=Math.abs(o.c[1]-loc.lat)<.01&&Math.abs(o.c[2]-loc.lon)<.01;
+  const lt=new Date(Date.now()+o.w.utc_offset_seconds*1000).toISOString().slice(11,16);
+  return `<button class="city w${on?" on":""}" data-w="${i}" title="${esc(n)}"><span class="x" data-x="${i}" role="button" aria-label="הסרה">✕</span><span class="n">${flag(o.c[3])} ${esc(o.c[0])}</span><span class="tt">${ic} ${Math.round(cu.temperature_2m)}°</span>
+  <span class="s${pr>=40?" r":""}">🕒 ${lt} · ${pr>=20?`💧${pr}% · `:""}${Math.round(o.w.daily.temperature_2m_min[0])}°–${Math.round(o.w.daily.temperature_2m_max[0])}°</span></button>`}
+function renderWorld(){
+  if(!WW)return;const f=$("cf").value.trim();const L=WW.map((o,i)=>[o,i]).filter(([o])=>!f||o.c[0].includes(f));
+  $("world").innerHTML=`<div class="wrow"><div class="region">🌍 בעולם</div><button class="wadd" id="wadd">＋ הוספת עיר</button></div>`+
+    (L.length?`<div class="grid">${L.map(([o,i])=>wtile(o,i)).join("")}</div>`:`<div class="note">${WW.length?"אין עיר כזו ברשימה.":"עוד לא הוספת ערים מחו״ל. לחץ ״הוספת עיר״, חפש וסמן ⭐."}</div>`)}
+$("world").onclick=e=>{
+  if(e.target.closest("#wadd")){window.scrollTo({top:0,behavior:RM?"auto":"smooth"});$("sf").hidden=false;$("q").focus({preventScroll:true});return}
+  const x=e.target.closest("[data-x]");if(x){WORLD=WORLD.filter((_,i)=>i!=x.dataset.x);saveWorld();WW=WW.filter((_,i)=>i!=x.dataset.x);WORLD=WW.map(o=>o.c);renderWorld();return}
+  const b=e.target.closest(".city");if(!b)return;const c=WORLD[b.dataset.w];setLoc({name:c[0],lat:c[1],lon:c[2]});window.scrollTo({top:0,behavior:RM?"auto":"smooth"})};
+
 const OUT=[[35.105,33.09],[35.09,33.0],[35.07,32.92],[35.03,32.83],[34.96,32.83],[34.95,32.7],[34.89,32.5],[34.85,32.33],[34.8,32.17],[34.76,32.08],[34.74,32.05],[34.63,31.8],[34.54,31.67],[34.49,31.6],[34.56,31.54],[34.38,31.22],[34.27,31.22],[34.4,30.8],[34.55,30.4],[34.75,29.95],[34.9,29.49],[34.98,29.54],[35.1,30.0],[35.2,30.6],[35.33,30.95],[35.4,31.15],[35.52,31.5],[35.55,31.77],[35.55,32.0],[35.57,32.4],[35.57,32.63],[35.65,32.68],[35.8,32.75],[35.89,32.95],[35.82,33.27],[35.58,33.28],[35.5,33.12],[35.4,33.06],[35.2,33.09]];
 const tcol=t=>{const st=[[4,"#3d6fe0"],[11,"#2fa3c8"],[17,"#5cbf76"],[22,"#f2c53d"],[28,"#f08a24"],[34,"#d8342a"]];if(t<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(t<=st[i][0]){const [a,ca]=st[i-1],[b,cb]=st[i],f=(t-a)/(b-a);return `color-mix(in srgb,${cb} ${Math.round(f*100)}%,${ca})`}return st[st.length-1][1]};
 function drawMap(){
@@ -516,6 +561,7 @@ function tile(o){const w=o.w,cu=w.current,[n,i]=wc(cu.weather_code,cu.is_day),pr
   return `<button class="city${on?" on":""}" data-n="${esc(o.c[0])}" title="${esc(n)}"><span class="n">${esc(o.c[0])}</span><span class="tt">${i} ${Math.round(cu.temperature_2m)}°</span>
   <span class="s${pr>=40?" r":""}">${pr>=20?`💧${pr}% · `:""}${Math.round(w.daily.temperature_2m_min[0])}°–${Math.round(w.daily.temperature_2m_max[0])}°</span></button>`}
 function renderCities(){
+  renderWorld();
   const f=$("cf").value.trim();let L=CW.filter(o=>!f||o.c[0].includes(f));
   drawMap();
   if(!L.length){$("cities").innerHTML=`<div class="note">אין עיר כזו ברשימה. אפשר לחפש אותה בחיפוש למעלה.</div>`;return}
@@ -627,9 +673,9 @@ const VER="2026-12-08f";
 async function checkVer(){try{const t=await (await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);
   if(m&&m[1]!==VER){const k="wx-reloaded-"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}}
 checkVer();setInterval(checkVer,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});
-load();initMap();loadCities();locate(true);
+load();initMap();loadCities();loadWorld();locate(true);
 setInterval(load,300000);
-setInterval(()=>{loadCities();if(map)loadRadar();if(sat)sat.setParams({_t:Date.now()})},600000);
+setInterval(()=>{loadCities();loadWorld();if(map)loadRadar();if(sat)sat.setParams({_t:Date.now()})},600000);
 }
 </script>
 </body>
