@@ -12,5 +12,5 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           PLACES: "ראשון לציון:31.964:34.804;פתח תקווה:32.087:34.887"
-          MORNING_HOUR: "6"
+          MORNING_TIME: ${{ vars.MORNING_TIME || '07:30' }}
           TEST: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}

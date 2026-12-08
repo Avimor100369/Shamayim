@@ -5,7 +5,7 @@ import json, os, urllib.request, datetime as dt
 TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 PLACES = os.environ.get("PLACES", "ראשון לציון:31.964:34.804")
 TEST = os.environ.get("TEST") == "1"
-MORNING = os.environ.get("MORNING_HOUR", "6")  # שעת תקציר הבוקר (שעון ישראל)
+MORNING = (os.environ.get("MORNING_TIME") or "07:30").strip()  # שעת תקציר הבוקר (שעון ישראל), למשל 07:30
 
 def get(url):
     with urllib.request.urlopen(url, timeout=30) as r:
@@ -65,7 +65,9 @@ def check(name, lat, lon):
                     send(f"{title} · {name}", msg, [tag], 4); sent += 1
                 break
     # תקציר בוקר
-    if (now.hour == int(MORNING) and now.minute < 15) or TEST:
+    mh, mm_ = (int(x) for x in (MORNING.split(":") + ["0"])[:2])
+    since_morning = mins(now, now.replace(hour=mh, minute=mm_))
+    if (0 <= since_morning < 15) or TEST:
         tmax, tmin, pr, uv = d["temperature_2m_max"][0], d["temperature_2m_min"][0], d["precipitation_probability_max"][0] or 0, d["uv_index_max"][0] or 0
         parts = [f"{round(tmin)}°–{round(tmax)}°", f"גשם {pr}%" + (f" ({d['precipitation_sum'][0]:.1f} מ\"מ)" if pr >= 30 else "")]
         warn = []
