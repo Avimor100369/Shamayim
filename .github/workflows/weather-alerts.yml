@@ -7,7 +7,7 @@ jobs:
   alerts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 alerts.py
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
