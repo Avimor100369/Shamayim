@@ -1,8 +1,11 @@
 name: ims-stations
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "23,53 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [ims_stations.py, .github/workflows/ims-stations.yml]
 permissions:
   contents: write
 concurrency: ims-stations
@@ -12,13 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 ims_stations.py
-        env:
-          IMS_TOKEN: ${{ secrets.IMS_TOKEN }}
       - name: publish to data branch
-        if: hashFiles('out/stations.json') != ''
+        if: hashFiles('out/*.json') != ''
         run: |
           cd out
           git init -q -b data
-          git add stations.json
+          git add *.json
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "stations $(date -u +%H:%M)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" data

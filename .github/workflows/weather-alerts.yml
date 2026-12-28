@@ -1,16 +1,24 @@
 name: weather-alerts
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "11,41 * * * *"
+    - cron: "7 4 * * *"
+    - cron: "37 4 * * *"
   workflow_dispatch:
+# ריצה חדשה מחליפה את הקודמת שעדיין עוקבת אחרי הגשם
+concurrency:
+  group: weather-alerts
+  cancel-in-progress: true
 jobs:
   alerts:
     runs-on: ubuntu-latest
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v7
-      - run: python3 alerts.py
+      - run: pip install -q numpy pillow --break-system-packages
+      - run: python3 -u alerts.py
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          PLACES: "ראשון לציון:31.964:34.804;פתח תקווה:32.087:34.887"
+          PLACES: "ראשון לציון:31.964:34.804;פתח תקווה:32.087:34.887;הדרך ביניהן:31.99:34.83:32.02:34.85:32.06:34.87"
           MORNING_TIME: ${{ vars.MORNING_TIME || '07:30' }}
           TEST: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
