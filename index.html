@@ -107,7 +107,7 @@ button{cursor:pointer;min-height:44px;border-radius:12px;padding:8px 14px}
 .mapbar .satb{width:auto;padding:0 12px;font-size:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
 .mapbar .satb[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mapbar b{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:96px}
-.maptop{position:absolute;z-index:500;top:10px;inset-inline-end:10px;inset-inline-start:56px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+.maptop{position:absolute;z-index:500;top:10px;right:10px;left:56px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
 .maptop>*{pointer-events:auto;background:color-mix(in srgb,var(--bg) 90%,transparent);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px}
 .legend i{display:inline-block;width:80px;height:8px;border-radius:4px;vertical-align:middle;margin-inline:6px;background:linear-gradient(to left,#9be1ff,#2f8cff,#1840c8,#f5d000,#ff7a00,#e0001b)}
 .ml{font:700 13px Rubik,sans-serif;color:#0c1118;background:#fff;border-radius:8px;padding:2px 6px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);transform:translate(-50%,-50%);display:inline-block;direction:rtl}
@@ -317,7 +317,7 @@ async function load(){
   const p=`latitude=${loc.lat}&longitude=${loc.lon}&timezone=auto`;
   try{
     const [w,a,w2,y,o,sea]=await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&wind_speed_unit=kmh&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,uv_index_clear_sky,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset`).then(r=>{if(!r.ok)throw 0;return r.json()}),
+      fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&wind_speed_unit=kmh&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,cloud_cover_low,cloud_cover_mid,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,uv_index_clear_sky,is_day&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_gusts_10m,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset`).then(r=>r.status===400?fetch(r.url.replace("uv_index_clear_sky,","").replace("uv_index_clear_sky%2C","")):r).then(r=>{if(!r.ok)throw r.status;return r.json()}),
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${p}&forecast_days=2&current=pm10,pm2_5,dust&hourly=pm10`).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch(`https://api.open-meteo.com/v1/forecast?${p}&forecast_days=7&hourly=temperature_2m,precipitation&models=${MODELS.map(m=>m[0]).join(",")}`).then(r=>r.ok?r.json():null).catch(()=>null),
       fetch(`https://api.open-meteo.com/v1/forecast?${p}&past_days=1&forecast_days=1&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min`).then(r=>r.ok?r.json():null).catch(()=>null),
@@ -328,7 +328,7 @@ async function load(){
     M=bd>1?null:await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${bc[1]}&longitude=${bc[2]}&timezone=auto&current=wave_height,sea_surface_temperature&daily=wave_height_max&forecast_days=2`).then(r=>r.ok?r.json():null).then(j=>j&&Object.assign(j,{beach:bc[0]})).catch(()=>null);
     SUN=await fetch(`https://satellite-api.open-meteo.com/v1/archive?latitude=${loc.lat}&longitude=${loc.lon}&hourly=shortwave_radiation,direct_radiation,shortwave_radiation_clear_sky&models=satellite_radiation_seamless&temporal_resolution=native&timezone=GMT`).then(r=>r.ok?r.json():null).then(satSun).catch(()=>null);
     W=w;A=a;render();
-  }catch(e){showErr("לא הצלחתי לטעון תחזית. בדוק חיבור לאינטרנט ונסה שוב.")}
+  }catch(e){showErr(e===429?"שירות התחזית עמוס כרגע. המכ״ם והברקים ממשיכים לעבוד, והתחזית תחזור לבד.":"לא הצלחתי לטעון תחזית. בדוק חיבור לאינטרנט ונסה שוב.")}
 }
 // ---------- accuracy helpers ----------
 const MODELS=[["ecmwf_ifs","האירופי"],["icon_seamless","הגרמני"],["gfs_seamless","האמריקאי"],["ukmo_seamless","הבריטי"],["meteofrance_seamless","הצרפתי"]];
@@ -816,7 +816,7 @@ function tab(t){document.querySelectorAll("section.tab").forEach(x=>x.hidden=x.d
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)};
 try{const t=localStorage.getItem("wx-tab");if(t&&t!=="now")tab(t)}catch(e){}
 // self-update: when a newer index.html is published, reload once — no need to change the address
-const VER="2026-12-28a";
+const VER="2026-12-28b";
 async function checkVer(){try{const t=await (await fetch(location.pathname+"?nocache="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VER="([^"]+)"/);
   if(m&&m[1]!==VER){const k="wx-reloaded-"+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.reload()}}}catch(e){}}
 checkVer();setInterval(checkVer,600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVer()});

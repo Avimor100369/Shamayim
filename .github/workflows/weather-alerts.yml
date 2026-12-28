@@ -5,6 +5,9 @@ on:
     - cron: "7 4 * * *"
     - cron: "37 4 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [alerts.py, .github/workflows/weather-alerts.yml]
 # ריצה חדשה מחליפה את הקודמת שעדיין עוקבת אחרי הגשם
 concurrency:
   group: weather-alerts
